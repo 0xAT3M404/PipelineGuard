@@ -1,4 +1,7 @@
 #!/bin/bash
+for file in ./modules/*.sh ; do
+   source "$file" 
+done
 while true ; do
   echo "=================================
        PIPELINEGUARD
@@ -18,12 +21,10 @@ while true ; do
   echo "your choice is" $choice 
   case "$choice" in
   1)
-   read -r -p "give me the repository name" repo
-   echo "you selected this repository" $(realpath $repo)
-   /bin/bash select.sh "$repo"
+    selected_repo=$(select_repository)
   ;;
   2)
-  
+    Discoverworkflows $selected_repository
   ;;
   3)
   
