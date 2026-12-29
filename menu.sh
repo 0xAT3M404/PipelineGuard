@@ -16,7 +16,8 @@ while true ; do
 6. Generate security report
 
 0. Exit"
-
+  selected_repo=""
+  workflows=()
   read -r -p "Choose an option:"  choice
   echo "your choice is" $choice 
   case "$choice" in
@@ -24,18 +25,26 @@ while true ; do
    if  selected_repo=$(select_repository);then
         echo "success:$selected_repo"
    else 
-        echo " "selection failed"
+        echo "selection failed"
    fi
   ;;
   2)
-   if  workflows=$(Discoverworkflows $selected_repository) ; then 
-       echo "Success:$workflows"
-   else 
-    echo "workflows discovery failed"     
-   fi
+    if [[ -z "$selected_repo" ]]; then
+        echo "Select a repository first" >&2
+    elif mapfile -t workflows < <(Discoverworkflows "$selected_repo"); then
+        if [[ ${#workflows[@]} -eq 0 ]]; then
+            echo "No workflows discovered" >&2
+        else
+            echo "Discovered ${#workflows[@]} workflows"
+        fi
+    fi
   ;;
   3)
-  
+   if [[ ${#workflows[@]} -eq 0 ]];then
+       echo "Discover Workflows First" >&2
+   else
+      validateWorkflows "${workflows[@]}"
+   fi
 
 
    ;;

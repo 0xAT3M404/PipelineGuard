@@ -1,15 +1,16 @@
 #!/bin/bash
 Discoverworkflows(){
-  if [[ -z $1"/.github" ]]; then
+  if [[ ! -d "$1/.github/workflows" ]]; then
      echo " there s no workflows directory " >&2
      return 1;
   fi 
    local workflows=()
-  
-   for file in $(find "$1/.github/workflows" -type f -name "*.yml" -o -name "*.yaml");do
-      workflow+=("$(basename "$file")")
-   done 
-   if [[ ${#workflows[0]} -eq 0]];then 
+  local file
+   while IFS= read -r -d '' file ; do
+        workflows+=("$(basename "$file")")
+   done < <(find "$1/.github/workflows" -type f \
+    \( -name '*.yml' -o -name '*.yaml' \) -print0)
+   if [[ ${#workflows[@]} -eq 0 ]];then 
          echo  "no  workflows found " >&2
          return 1
    fi
