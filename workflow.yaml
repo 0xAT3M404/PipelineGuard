@@ -1,16 +1,16 @@
 name: PYTHONCI
 on:
   push:
-    branches:[main]
+    branches: [main]
   pull_request: 
-permisions:
+permissions:
    contents: read
 jobs:
   test:
      runs-on: ubuntu-latest
      steps:
        - name: Checkout repository
-         uses:actions/checkout@v4
+         uses: actions/checkout@v4
        - name: Set up Python
          uses: actions/setup-python@v5
        - name : install dependencies

@@ -21,10 +21,18 @@ while true ; do
   echo "your choice is" $choice 
   case "$choice" in
   1)
-    selected_repo=$(select_repository)
+   if  selected_repo=$(select_repository);then
+        echo "success:$selected_repo"
+   else 
+        echo " "selection failed"
+   fi
   ;;
   2)
-    Discoverworkflows $selected_repository
+   if  workflows=$(Discoverworkflows $selected_repository) ; then 
+       echo "Success:$workflows"
+   else 
+    echo "workflows discovery failed"     
+   fi
   ;;
   3)
   
@@ -32,8 +40,12 @@ while true ; do
 
    ;;
   4) 
-  
-
+    if permissions=$(checkpermissions $workflows);then
+       echo "success: these are the permissions:"
+       echo " $permissions"
+    else 
+        echo "permission audit failed"
+    fi
   ;;
   5)
   
@@ -46,7 +58,7 @@ while true ; do
 
   ;;
   0)  
-  echo "Goodbye :3 "
+  echo "Goodbye :3O"
   exit 0
   ;;
   *) 
