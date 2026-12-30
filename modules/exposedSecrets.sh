@@ -25,15 +25,33 @@ scan_exposed_secrets() {
       return 1
     fi
     echo " starting secret scaning ... " >&2
-    girtleaks git --redact "$repo"
-    
-   local scan_status=$?
+   local report_file
+   report_file=$(mktemp)
 
-   if [[ $scan_status -eq 0 ]]; then
-        echo "Scan completed: no leaks found."
-   elif [[ $scan_status -eq 1 ]]; then
-        echo "Leaks detected or scan error. Investigate the output."
-   else
-        echo "Gitleaks execution failed."
-   fi
+   gitleaks git \
+    --redact \
+    --report-format json \
+    --report-path "$report_file" \
+    "$repo"
+
+local scan_status=$?
+
+if [[ -f "$report_file" ]]; then
+    echo "Gitleaks scan results:"
+    cat "$report_file"
+else
+    echo "Gitleaks did not generate a report." >&2
+fi
+
+rm -f "$report_file"
+
+if [[ $scan_status -eq 0 ]]; then
+    echo "Scan completed: no leaks found."
+elif [[ $scan_status -eq 1 ]]; then
+    echo "Potential leaks detected or scan error. Investigate."
+else
+    echo "Gitleaks execution failed."
+fi
+
+return "$scan_status"
 }

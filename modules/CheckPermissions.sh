@@ -1,5 +1,7 @@
+#!/bin/bash
+
 checkpermission(){
-  local worflowref=$1
+  local workflowref=("$@")
   local permissions=()
   local result
   for workflow in "${workflowref[@]}"; do

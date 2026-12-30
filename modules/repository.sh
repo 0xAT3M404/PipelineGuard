@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 select_repository() {

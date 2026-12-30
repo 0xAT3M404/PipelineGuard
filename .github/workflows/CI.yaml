@@ -1,0 +1,30 @@
+name : CI
+on:
+   push:
+    branches:[master]    
+   workflow_dispatch:
+jobs:
+   security-checks:
+       name:static security checks
+       runs_on: ubuntu-latest
+       steps:
+          - name: Checkout Repository
+            uses: actions/checkout@v4
+          - name: Install ShellCheck
+            run: | 
+              sudo apt-get update 
+              sudo apt-get install -y shellcheck 
+          - name: steup go
+            uses: actions/setup-go@v5
+            with : 
+                go-version: '1.23'
+          - name: Install actionlint
+            run: |
+             go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+             echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+           - name: Run ShellCheck
+             run: |
+                shellcheck menu.sh modules/*.sh
+           - name: validate github actions workflows
+             run: |
+                actionlint
