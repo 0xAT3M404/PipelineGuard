@@ -57,7 +57,7 @@ while true ; do
     fi
   ;;
   5)
-  
+    scan_exposed_secrets "$selected_repo"
 
 
   ;;
