@@ -20,14 +20,20 @@ scan_exposed_secrets() {
       echo " Repository path is not a Directory" >&2
       return 1
     fi
-    if ! git -c "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1;then
+    if ! git -C "$repo" rev-parse --is-inside-work-tree >/dev/null 2>&1;then
       echo "the provided path is not a git repository" >&2
       return 1
     fi
     echo " starting secret scaning ... " >&2
-   local report_file
-   report_file=$(mktemp)
-
+   local repo_name
+   repo_name=$(basename "$repo")
+   local report_dir="data/scan_results/$repo_name"
+   local report_file="$report_dir/gitleaks.json"
+   if ! mkdir -p "$report_dir"; then
+       echo "Could not create report directory." >&2
+       return 1
+   fi
+   rm -f "$report_file"
    gitleaks git \
     --redact \
     --report-format json \
@@ -43,7 +49,6 @@ else
     echo "Gitleaks did not generate a report." >&2
 fi
 
-rm -f "$report_file"
 
 if [[ $scan_status -eq 0 ]]; then
     echo "Scan completed: no leaks found."
